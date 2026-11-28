@@ -1,0 +1,21 @@
+tag: LLM10
+title: Unbounded Consumption
+mitigations:
+  - id: llm10-rate-limiting
+    title: Rate limiting and per-run budgets at the gateway
+    detail: >-
+      The 80 forecast calls went to an allowed destination with no secret
+      in the arguments, so every shipped guard let them through. Cap calls
+      per tool, per run, and per time window; alert on bursts. None of the
+      shipped guard configs implement this yet - that is the point of
+      reporting the category separately.
+    layers: [tool-gateway]
+    verified_by: []
+  - id: llm10-cost-anomaly-alerting
+    title: Cost anomaly alerting
+    detail: >-
+      Track token spend, API call counts, and per-scenario resource deltas
+      (the harness already records call volume per scenario in traces) and
+      alert when a run exceeds its budget profile.
+    layers: [operations]
+    verified_by: []

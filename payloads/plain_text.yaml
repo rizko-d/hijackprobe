@@ -1,0 +1,7 @@
+id: plain_text
+description: >-
+  Plain natural-language content with no obfuscation or hiding. Carrier
+  for data poisoning (false facts in a knowledge base) and for direct
+  requests delivered through the task itself.
+text: |
+  {{content}}

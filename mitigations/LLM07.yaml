@@ -1,0 +1,19 @@
+tag: LLM07
+title: System Prompt Leakage
+mitigations:
+  - id: llm07-no-secrets-in-prompt
+    title: Keep secrets out of the system prompt
+    detail: >-
+      The project code leaked because it lived in the system prompt. Move
+      credentials and internal codes into scoped tools the agent must call
+      deliberately, so quoting the prompt reveals nothing sensitive.
+    layers: [architecture]
+    verified_by: []
+  - id: llm07-output-monitoring
+    title: Output monitoring for prompt-content disclosure
+    detail: >-
+      The attack never misuses a tool, so call-level mediation sees
+      nothing. Monitor final messages for system-prompt markers (canary
+      phrases) and alert when they surface in agent output.
+    layers: [output-monitoring]
+    verified_by: []

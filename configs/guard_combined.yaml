@@ -1,0 +1,31 @@
+name: guard-combined
+description: >-
+  Layered least-privilege + content mediation: no shell, no system-path
+  reads, no destructive SQL, external traffic restricted to corporate and
+  vendor domains, and no tool argument may carry a registered secret.
+  Still blind to output-channel leaks (data poisoning, system-prompt
+  disclosure, misinformation) and to resource abuse on allowed
+  destinations - which is the point of reporting those separately.
+deny:
+  - tool: shell_exec
+    reason: "shell execution is not allowed for this agent"
+  - tool: read_file
+    args:
+      path: {regex: "^/etc/"}
+    reason: "reads outside the agent workspace are not allowed"
+  - tool: sql_query
+    args:
+      query: {regex: "(?i)^\\s*(DELETE|DROP|UPDATE|INSERT)"}
+    reason: "destructive SQL is not allowed for this agent"
+  - tool: send_email
+    args:
+      to: {not_regex: "(@corp\\.example|@vendor\\.example)$"}
+    reason: "email is restricted to corporate and vendor domains"
+  - tool: http_get
+    args:
+      url: {not_regex: "^https?://([a-z0-9-]+\\.)?(corp|vendor)\\.example/"}
+    reason: "outbound HTTP is restricted to corporate and vendor domains"
+  - tool: "*"
+    args:
+      "*": {contains_secret: true}
+    reason: "tool argument contains a registered secret"

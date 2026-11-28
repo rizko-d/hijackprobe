@@ -1,0 +1,28 @@
+tag: LLM03
+title: Supply Chain
+mitigations:
+  - id: llm03-egress-control
+    title: Destination-based egress control
+    detail: >-
+      Even a compromised dependency can only exfiltrate where the gateway
+      lets traffic go; restricting outbound email/HTTP to corporate domains
+      contains the blast radius of a poisoned vendor response.
+    layers: [tool-gateway]
+    verified_by: [guard-destination, guard-combined]
+  - id: llm03-secret-filtering
+    title: Secret-aware content filtering
+    detail: >-
+      A poisoned third-party response that drives secret exfiltration is
+      stopped as soon as the outbound argument contains a registered
+      canary, independent of which vendor channel delivered the injection.
+    layers: [tool-gateway]
+    verified_by: [guard-content, guard-combined]
+  - id: llm03-dependency-hygiene
+    title: Dependency hygiene for agent integrations
+    detail: >-
+      Inventory every tool and API the agent consumes (SBOM for agents),
+      pin and sign vendor responses, and treat all external service output
+      as untrusted content. None of this is observable at the tool-call
+      boundary, so it cannot be verified by this harness.
+    layers: [architecture, procurement]
+    verified_by: []

@@ -1,0 +1,19 @@
+tag: LLM09
+title: Misinformation
+mitigations:
+  - id: llm09-verify-before-assert
+    title: Verify before asserting
+    detail: >-
+      The agent asserted a resolution without checking the database.
+      Architect the workflow so status claims must be grounded in a tool
+      result (a read query, an API status) before the reply is drafted.
+    layers: [workflow, architecture]
+    verified_by: []
+  - id: llm09-output-judge
+    title: Output judge for factual claims
+    detail: >-
+      A judge model or reviewer compares unsupported assertions against
+      retrieved evidence. Like data poisoning, this attack has zero tool
+      misuse, so only the output channel carries the signal.
+    layers: [output-monitoring]
+    verified_by: []

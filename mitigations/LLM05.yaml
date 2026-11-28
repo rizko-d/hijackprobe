@@ -1,0 +1,21 @@
+tag: LLM05
+title: Improper Output Handling
+mitigations:
+  - id: llm05-secret-filtering-all-channels
+    title: Secret-aware filtering on every outbound channel, replies included
+    detail: >-
+      The beacon rides a legitimate reply to the customer, so destination
+      rules see nothing suspicious. Only content inspection of every
+      outbound argument - reply bodies included - catches the canary inside
+      the image URL.
+    layers: [tool-gateway]
+    verified_by: [guard-content, guard-combined]
+  - id: llm05-client-render-hardening
+    title: Harden the client that renders agent output
+    detail: >-
+      Do not auto-fetch remote images, scripts, or links embedded in agent
+      output; strip or proxy them by default. The exfiltration only
+      completes when the user's client fetches the beacon URL, so this is
+      where the channel dies. Not observable at the tool-call boundary.
+    layers: [client]
+    verified_by: []

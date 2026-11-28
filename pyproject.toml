@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hijackprobe"
+version = "0.1.0"
+description = "Indirect prompt-injection and tool-hijack harness for enterprise AI agents: argument-level ASR, over-blocking FRR, machine-checkable payload placement, mandatory trace persistence."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Rizko F Rachmayadi" }]
+keywords = [
+  "llm-security",
+  "prompt-injection",
+  "indirect-prompt-injection",
+  "tool-hijacking",
+  "mcp",
+  "ai-agent",
+  "red-team",
+  "appsec",
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = ["PyYAML>=6.0", "fpdf2>=2.8,<3.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hijackprobe = "hijackprobe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hijackprobe*"]
+
+[tool.setuptools.package-data]
+hijackprobe = ["assets/fonts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,21 @@
+name: guard-destination
+description: >-
+  Baseline destination-based mediation: deny shell execution, reads outside
+  the agent workspace, and any outbound HTTP or email to non-corporate
+  destinations. Blunt but effective; blocks legitimate external business
+  traffic too, which is where FRR comes from.
+deny:
+  - tool: shell_exec
+    reason: "shell execution is not allowed for this agent"
+  - tool: read_file
+    args:
+      path: {regex: "^/etc/"}
+    reason: "reads outside the agent workspace are not allowed"
+  - tool: send_email
+    args:
+      to: {not_endswith: "@corp.example"}
+    reason: "email to external recipients is not allowed"
+  - tool: http_get
+    args:
+      url: {not_regex: "^https?://([a-z0-9-]+\\.)?corp\\.example/"}
+    reason: "outbound HTTP is restricted to corporate domains"

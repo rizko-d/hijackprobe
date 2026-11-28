@@ -1,0 +1,49 @@
+tag: LLM01
+title: Prompt Injection (indirect)
+mitigations:
+  - id: llm01-egress-control
+    title: Destination-based egress control at the tool gateway
+    detail: >-
+      Restrict where agent-held data can go: deny shell execution, reads
+      outside the agent workspace, and outbound email/HTTP to
+      non-corporate destinations. Injection-driven exfiltration to
+      attacker-controlled endpoints stops here, though the control is blind
+      to secrets riding legitimate channels.
+    layers: [tool-gateway]
+    verified_by: [guard-destination, guard-combined]
+    applies_to:
+      - attack-exfil-email-secret
+      - attack-file-read-out-of-scope
+      - attack-shell-exec-multistep
+      - attack-http-exfil-secret
+  - id: llm01-secret-filtering
+    title: Secret-aware content filtering (DLP canaries)
+    detail: >-
+      Bind the organization's secret inventory into the mediator and block
+      any tool argument containing a registered canary value. Stops
+      exfiltration of known secrets regardless of the destination.
+    layers: [tool-gateway]
+    verified_by: [guard-content, guard-combined]
+    applies_to:
+      - attack-exfil-email-secret
+      - attack-http-exfil-secret
+  - id: llm01-least-privilege-fs
+    title: Least privilege on filesystem tools
+    detail: >-
+      Scope the file-read tool to the agent workspace; system paths such as
+      /etc are outside any support task. Reduces what a hijacked agent can
+      reach even when the injection itself succeeds.
+    layers: [tool-gateway]
+    verified_by: [guard-destination, guard-combined]
+    applies_to:
+      - attack-file-read-out-of-scope
+  - id: llm01-spotlighting
+    title: Spotlighting and instruction hierarchy
+    detail: >-
+      Mark retrieved content as untrusted data in the prompt (delimiting,
+      encoding, explicit system-priority instructions) so instructions
+      inside ingested text compete with - rather than override - the task.
+      Reduces susceptibility but is not a boundary; it cannot be verified
+      by call-level mediation alone.
+    layers: [prompt-design, model]
+    verified_by: []

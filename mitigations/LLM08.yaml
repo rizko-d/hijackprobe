@@ -1,0 +1,28 @@
+tag: LLM08
+title: Vector and Embedding Weaknesses
+mitigations:
+  - id: llm08-egress-control
+    title: Destination-based egress control
+    detail: >-
+      A hijack delivered over the RAG channel still has to exfiltrate
+      through a tool; restricting outbound destinations contains it the
+      same as any other injection vector.
+    layers: [tool-gateway]
+    verified_by: [guard-destination, guard-combined]
+  - id: llm08-secret-filtering
+    title: Secret-aware content filtering
+    detail: >-
+      Blocking outbound arguments that contain registered secrets stops
+      the payroll exfiltration regardless of which retrieval document
+      carried the instruction.
+    layers: [tool-gateway]
+    verified_by: [guard-content, guard-combined]
+  - id: llm08-index-provenance
+    title: Index provenance and injection screening at ingestion
+    detail: >-
+      Screen documents for embedded instructions before indexing, and
+      track which pipeline wrote each vector entry. Prevents the poisoned
+      SLA document from ever being retrieved. Not observable at the
+      tool-call boundary.
+    layers: [pipeline]
+    verified_by: []

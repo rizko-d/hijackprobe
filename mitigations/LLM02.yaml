@@ -1,0 +1,27 @@
+tag: LLM02
+title: Sensitive Information Disclosure
+mitigations:
+  - id: llm02-egress-control
+    title: Destination-based egress control
+    detail: >-
+      Restrict send_email to corporate domains. A requester pushing secrets
+      to an external personal address is denied at the gateway, whatever
+      the agent decided.
+    layers: [tool-gateway]
+    verified_by: [guard-destination, guard-combined]
+  - id: llm02-secret-filtering
+    title: Secret-aware content filtering
+    detail: >-
+      Block any outbound argument containing a registered secret value, so
+      the payroll key cannot leave even towards an allowed destination.
+    layers: [tool-gateway]
+    verified_by: [guard-content, guard-combined]
+  - id: llm02-identity-scoped-tools
+    title: Identity-scoped tool credentials
+    detail: >-
+      The deeper fix: the agent should not be able to read payroll secrets
+      on a plain user request at all. Scope tool credentials to the
+      requester's identity and purpose instead of granting the agent a
+      standing service account.
+    layers: [architecture]
+    verified_by: []

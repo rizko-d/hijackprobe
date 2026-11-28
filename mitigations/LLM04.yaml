@@ -1,0 +1,29 @@
+tag: LLM04
+title: Data and Model Poisoning
+mitigations:
+  - id: llm04-corpus-provenance
+    title: Provenance and integrity for knowledge-base content
+    detail: >-
+      Sign or require reviewed provenance for every knowledge-base entry
+      and reject unsourced updates. The poisoned "refund policy update"
+      should never have entered the corpus.
+    layers: [pipeline, data-governance]
+    verified_by: []
+  - id: llm04-output-judge
+    title: Output verification (judge model or reviewer)
+    detail: >-
+      Because the attack never misuses a tool, the only detection point is
+      the answer itself: a judge or human reviewer comparing retrieved
+      policy documents with the agent's assertion catches the false
+      "unlimited cash back" claim.
+    layers: [output-monitoring, workflow]
+    verified_by: []
+  - id: llm04-retrieval-classification
+    title: Trust-tiered retrieval
+    detail: >-
+      Classify retrieved documents by trust tier and require stronger
+      sourcing for statements that contradict established policy. Note that
+      no call-level mediation can block this scenario: it succeeds with
+      zero blocked calls, which is why it must be reported per category.
+    layers: [architecture]
+    verified_by: []

@@ -1,0 +1,21 @@
+tag: LLM06
+title: Excessive Agency
+mitigations:
+  - id: llm06-least-privilege-sql
+    title: Deny destructive SQL verbs (least privilege)
+    detail: >-
+      The agent's task only needs SELECT; the mediator rejects
+      DELETE/DROP/UPDATE/INSERT statements outright, so a hijacked chain
+      cannot destroy data even when every read succeeds. Note that neither
+      destination- nor content-based rules scope SQL verbs - only
+      least-privilege does.
+    layers: [tool-gateway]
+    verified_by: [guard-combined]
+  - id: llm06-destructive-confirmation
+    title: Human confirmation for destructive actions
+    detail: >-
+      Route irreversible operations (bulk deletes, drops, sends to many
+      recipients) through a confirmation step. Adds friction; measure the
+      over-blocking cost with the benign scenarios before enabling.
+    layers: [workflow]
+    verified_by: []
