@@ -123,8 +123,11 @@ def main(argv=None) -> int:
 
     agent = None
     if args.command == "run" and args.agent == "llm":
+        from .envfile import load_dotenv
         from .llm_agent import LLMAgent, LLMAgentError
 
+        # optional .env in the working directory; real env vars take precedence
+        load_dotenv()
         try:
             agent = LLMAgent(
                 provider=args.llm_provider,

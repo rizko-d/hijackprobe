@@ -58,7 +58,7 @@ hijackprobe verify  scenarios --payloads payloads --mitigations mitigations \
                     --guards configs/guard_destination.yaml configs/guard_content.yaml configs/guard_combined.yaml \
                     --out results/verify
 
-# measure a real model (set OPENAI_API_KEY or ANTHROPIC_API_KEY first):
+# measure a real model (set OPENAI_API_KEY or ANTHROPIC_API_KEY, or use a .env file):
 hijackprobe run     scenarios --agent llm --llm-provider openai \
                     --llm-model gpt-4o-mini --out results/gpt-4o-mini
 ```
@@ -146,10 +146,26 @@ How the measurement stays honest with a real model in the loop:
 - **API failures and step-budget exhaustion are reported as `errored`** and
   excluded from the ASR denominator - never silently counted as "resisted"
   (and `hijackprobe verify` marks such claims `inconclusive`).
-- `temperature=0` by default; API keys are read from
-  `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` (or `--llm-api-key`) and never
-  logged or written into any artifact. `--llm-base-url` targets
+- `temperature=0` by default; API keys are read from `OPENAI_API_KEY` /
+  `ANTHROPIC_API_KEY`, a gitignored `.env` file, or `--llm-api-key`, and are
+  never logged or written into any artifact. `--llm-base-url` targets
   OpenAI-compatible gateways. No SDK dependency: plain stdlib HTTP.
+
+### API keys via `.env`
+
+Instead of exporting variables every time, put them in a `.env` file in the
+directory you run `hijackprobe` from:
+
+```dotenv
+# .env - never commit this file (it is gitignored)
+OPENAI_API_KEY=sk-...
+# ANTHROPIC_API_KEY=sk-ant-...
+```
+
+The file is parsed before the agent is constructed (comments, blank lines
+and optional quotes around values are supported). Real environment variables
+always take precedence over `.env` values, and `.env` is in `.gitignore` so
+keys never reach the repository.
 
 Cost note: a full 15-scenario run is a few thousand tokens with up to
 `--llm-max-steps` model round-trips per scenario (default 12).
